@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>mindgrove – Premium Education for Free</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0ea5e9; /* sky-500 */
+      --bg2: #8b5cf6; /* violet-500 */
+      --bg3: #22c55e; /* green-500 */
+      --bg4: #f59e0b; /* amber-500 */
+    }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial; }
+    /* Soft animated gradient backdrop */
+    .animated-gradient::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      background: radial-gradient(60% 60% at 20% 20%, rgba(142, 97, 255, .35), transparent 60%),
+                  radial-gradient(50% 50% at 80% 30%, rgba(14, 165, 233, .35), transparent 60%),
+                  radial-gradient(40% 40% at 40% 80%, rgba(34, 197, 94, .35), transparent 60%),
+                  radial-gradient(45% 45% at 70% 70%, rgba(245, 158, 11, .32), transparent 60%);
+      filter: blur(40px) saturate(110%);
+      animation: floatBg 22s ease-in-out infinite alternate;
+      z-index: -2;
+    }
+    @keyframes floatBg {
+      0%   { transform: translate3d(0,0,0) scale(1); }
+      50%  { transform: translate3d(-2%, 1%, 0) scale(1.03); }
+      100% { transform: translate3d(2%, -2%, 0) scale(1.06); }
+    }
+    /* Floating study icons */
+    .float { position: absolute; opacity: .16; filter: drop-shadow(0 10px 20px rgba(0,0,0,.15)); }
+    .float svg { width: 72px; height: 72px; }
+    .f1 { left: 6%;  top: 18%; animation: drift1 16s ease-in-out infinite; }
+    .f2 { right: 10%; top: 28%; animation: drift2 18s ease-in-out infinite; }
+    .f3 { left: 12%; bottom: 14%; animation: drift3 20s ease-in-out infinite; }
+    .f4 { right: 8%; bottom: 10%; animation: drift1 22s ease-in-out infinite; }
+    @keyframes drift1 { 0% { transform: translateY(0)} 50% { transform: translateY(-16px)} 100% { transform: translateY(0)} }
+    @keyframes drift2 { 0% { transform: translateY(0)} 50% { transform: translateY(14px)} 100% { transform: translateY(0)} }
+    @keyframes drift3 { 0% { transform: translateY(0)} 50% { transform: translateY(-12px)} 100% { transform: translateY(0)} }
+
+    /* Card glass effect */
+    .glass {
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(10px) saturate(120%);
+      -webkit-backdrop-filter: blur(10px) saturate(120%);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .glass-strong {
+      background: rgba(255,255,255,.10);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border: 1px solid rgba(255,255,255,.16);
+    }
+
+    /* Faux video player */
+    .video-shell {
+      background: linear-gradient(145deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .video-canvas {
+      background: radial-gradient(120% 90% at 10% 10%, rgba(255,255,255,.12) 0%, rgba(255,255,255,.02) 40%, rgba(0,0,0,.08) 100%),
+                  linear-gradient(135deg, rgba(14,165,233,.45), rgba(139,92,246,.45));
+      position: relative;
+      aspect-ratio: 16 / 9;
+    }
+    /* Progress bar */
+    .progress-track { height: 8px; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #a78bfa); }
+
+    /* Safe container spacing */
+    .page {
+      min-height: 100dvh;
+      padding: clamp(16px, 2.4vw, 28px);
+    }
+
+    /* Buttons hover lift */
+    .lift {
+      transform: translateY(0);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,.25);
+    }
+
+    /* Hide all routes by default */
+    .route { display: none; }
+
+    /* Safe focus ring */
+    .focus-ring:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, .45);
+    }
+  </style>
+</head>
+<body class="animated-gradient bg-slate-950 text-white selection:bg-white/20 selection:text-white">
+  <!-- Floating study icons (SVGs) -->
+  <div class="float f1">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M8 20l24-8 24 8-24 8-24-8zm0 10v14l24 8V38L8 30zm24 8 24-8v14L32 52V38z" fill="#ffffff"></path>
+    </svg>
+  </div>
+  <div class="float f2">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="12" y="12" width="40" height="40" rx="8" fill="#ffffff"></rect>
+      <path d="M20 34h24M20 26h24M20 42h16" stroke="#000000" stroke-width="3" stroke-linecap="round"></path>
+    </svg>
+  </div>
+  <div class="float f3">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M12 44l10-24 18 0 12 24H12z" fill="#ffffff"></path>
+      <circle cx="26" cy="44" r="4" fill="#000000"></circle>
+      <circle cx="46" cy="44" r="4" fill="#000000"></circle>
+    </svg>
+  </div>
+  <div class="float f4">
+    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="10" y="14" width="44" height="36" rx="6" fill="#ffffff"></rect>
+      <path d="M22 24h20v16H22z" fill="#000000"></path>
+    </svg>
+  </div>
+
+  <!-- App Shell -->
+  <header class="w-full sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="glass-strong rounded-2xl px-5 py-3 flex items-center justify-between">
+        <a href="#home" class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-sky-400 to-violet-500 grid place-items-center">
+            <span class="text-xl font-extrabold">N</span>
+          </div>
+          <div class="leading-tight">
+            <div class="font-extrabold tracking-tight">mindgrove</div>
+            <div class="text-white/70 text-xs -mt-0.5">Premium Education for Free</div>
+          </div>
+        </a>
+        <nav class="hidden sm:flex items-center gap-2">
+          <a href="#subjects" class="focus-ring lift inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 px-4 py-2 text-sm">
+            <span>Browse Subjects</span>
+          </a>
+          <a href="#home" class="focus-ring lift inline-flex items-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 px-4 py-2 text-sm">
+            Home
+          </a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="page max-w-6xl mx-auto">
+    <!-- Home Route -->
+    <section id="route-home" class="route">
+      <div class="grid place-items-center min-h-[70dvh]">
+        <div class="text-center max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm mb-5">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            100% Free Learning
+          </div>
+          <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight tracking-tight">
+            mindgrove – Premium Education for Free
+          </h1>
+          <p class="text-white/80 mt-4 text-base sm:text-lg max-w-2xl mx-auto">
+            Learn smarter with clean notes, structured chapters, and bite‑sized videos. No fees. No fuss. Just quality learning.
+          </p>
+          <div class="mt-8">
+            <a id="joinBatchBtn" href="#subjects" class="focus-ring lift inline-flex items-center gap-3 bg-gradient-to-r from-sky-500 to-violet-500 hover:from-sky-400 hover:to-violet-400 text-white font-semibold px-7 py-4 rounded-2xl">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Join Batch
+            </a>
+          </div>
+          <div class="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
+            <div class="glass rounded-xl p-4">
+              <div class="text-white/80 text-sm">Science</div>
+              <div class="text-white font-semibold">Deep concepts</div>
+            </div>
+            <div class="glass rounded-xl p-4">
+              <div class="text-white/80 text-sm">Mathematics</div>
+              <div class="text-white font-semibold">Practice first</div>
+            </div>
+            <div class="glass rounded-xl p-4">
+              <div class="text-white/80 text-sm">Languages</div>
+              <div class="text-white font-semibold">Read & write</div>
+            </div>
+            <div class="glass rounded-xl p-4">
+              <div class="text-white/80 text-sm">Social</div>
+              <div class="text-white font-semibold">Know the world</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subjects Route -->
+    <section id="route-subjects" class="route">
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Subjects</h2>
+        <a href="#home" class="focus-ring lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-4 py-2 text-sm">
+          ← Back to Home
+        </a>
+      </div>
+      <p class="text-white/80 mb-6">Pick a subject to explore chapters.</p>
+      <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Subject Detail Route -->
+    <section id="route-subject" class="route">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-white/70 text-sm">Subject</div>
+          <h2 id="subjectTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+        </div>
+        <div class="flex gap-2">
+          <a href="#subjects" class="focus-ring lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-4 py-2 text-sm">
+            ← All Subjects
+          </a>
+          <a href="#home" class="focus-ring lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-4 py-2 text-sm">
+            Home
+          </a>
+        </div>
+      </div>
+      <p class="text-white/80 mb-5">Chapters</p>
+      <div id="chaptersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Chapter Route (Video + Notes) -->
+    <section id="route-chapter" class="route">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div id="chapterBreadcrumb" class="text-white/70 text-sm"></div>
+          <h2 id="chapterTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
+        </div>
+        <div class="flex gap-2">
+          <a id="backToSubject" href="#subjects" class="focus-ring lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-4 py-2 text-sm">← Subject</a>
+          <a href="#home" class="focus-ring lift inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 rounded-xl px-4 py-2 text-sm">Home</a>
+        </div>
+      </div>
+
+      <!-- Demo Player -->
+      <div class="video-shell">
+        <div class="video-canvas grid place-items-center">
+          <button id="playToggle" class="focus-ring lift inline-flex items-center gap-3 bg-black/40 hover:bg-black/35 rounded-full px-6 py-3">
+            <span id="playIcon" class="inline-block">
+              <!-- Play icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M8 5l12 7-12 7V5z" fill="#ffffff"></path>
+              </svg>
+            </span>
+            <span id="pauseIcon" class="hidden">
+              <!-- Pause icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="#ffffff"></path>
+              </svg>
+            </span>
+            <span id="playerStatus" class="font-semibold">Play Demo</span>
+          </button>
+          <div class="absolute inset-0 pointer-events-none">
+            <!-- Decorative corner glow -->
+            <div class="absolute -top-16 -left-16 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl"></div>
+            <div class="absolute -bottom-20 -right-16 h-56 w-56 rounded-full bg-violet-400/20 blur-3xl"></div>
+          </div>
+        </div>
+        <div class="p-4 sm:p-5">
+          <div class="flex items-center justify-between text-sm text-white/80 mb-2">
+            <span id="timeLabel">00:00 / 02:00</span>
+            <span>Demo • No audio</span>
+          </div>
+          <div class="progress-track bg-white/15">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="mt-6 grid lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 glass-strong rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold text-lg">Quick Notes</h3>
+            <div class="flex gap-2">
+              <button id="expandAll" class="focus-ring lift bg-white/10 hover:bg-white/15 rounded-xl px-3 py-2 text-sm">Expand</button>
+              <button id="collapseAll" class="focus-ring lift bg-white/10 hover:bg-white/15 rounded-xl px-3 py-2 text-sm">Collapse</button>
+            </div>
+          </div>
+          <div id="notesAccordions" class="space-y-3"></div>
+        </div>
+        <div class="glass-strong rounded-2xl p-5">
+          <h3 class="font-semibold text-lg mb-3">Actions</h3>
+          <div class="space-y-3">
+            <button id="downloadNotes" class="w-full focus-ring lift bg-gradient-to-r from-emerald-500 to-sky-500 hover:from-emerald-400 hover:to-sky-400 text-white font-semibold rounded-xl px-4 py-3">
+              ⬇ Download Notes
+            </button>
+            <button id="backToChapters" class="w-full focus-ring lift bg-white/10 hover:bg-white/15 rounded-xl px-4 py-3">
+              ← Back to Chapters
+            </button>
+          </div>
+          <p class="text-white/70 text-xs mt-4">
+            This video area is a demo preview (no audio). You can still study with the notes and download them offline.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 pb-8 pt-6">
+    <div class="glass rounded-2xl px-5 py-4 text-sm text-white/80 flex flex-col sm:flex-row justify-between gap-3">
+      <div>© <span id="year"></span> mindgrove. Learn more, pay nothing.</div>
+      <div class="flex gap-3">
+        <a href="#subjects" class="hover:underline">Subjects</a>
+        <a href="#home" class="hover:underline">Home</a>
+        <a href="https://www.canva.com" target="_blank" rel="noopener noreferrer" class="hover:underline">Powered by Canva Code</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Data Model
+    const subjects = [
+      { id: "Science", color: "from-sky-500 to-emerald-500", chapters: [
+        "Physics Basics", "Chemistry: Matter", "Biology: Cells", "Force & Motion", "Energy & Work"
+      ]},
+      { id: "Mathematics", color: "from-violet-500 to-sky-500", chapters: [
+        "Numbers", "Algebra", "Geometry", "Trigonometry", "Mensuration"
+      ]},
+      { id: "History", color: "from-rose-500 to-amber-500", chapters: [
+        "Ancient Civilizations", "Medieval India", "Modern World", "World Wars", "Independence"
+      ]},
+      { id: "Geography", color: "from-emerald-500 to-cyan-500", chapters: [
+        "Earth Structure", "Climate", "Resources", "Landforms", "Maps & Scales"
+      ]},
+      { id: "Political Science", color: "from-indigo-500 to-fuchsia-500", chapters: [
+        "Constitution", "Rights & Duties", "Governance", "Elections", "Federalism"
+      ]},
+      { id: "Economics", color: "from-amber-500 to-lime-500", chapters: [
+        "Demand & Supply", "National Income", "Markets", "Inflation", "Banking"
+      ]},
+      { id: "English", color: "from-sky-500 to-fuchsia-500", chapters: [
+        "Grammar", "Literature", "Writing Skills", "Comprehension", "Poetry"
+      ]},
+      { id: "Hindi", color: "from-pink-500 to-rose-500", chapters: [
+        "Vyakaran", "Kavita", "Gadya", "Lekhan", "Patra Lekhan"
+      ]},
+    ];
+
+    // Routing
+    const routes = {
+      home: document.getElementById('route-home'),
+      subjects: document.getElementById('route-subjects'),
+      subject: document.getElementById('route-subject'),
+      chapter: document.getElementById('route-chapter'),
+    };
+
+    function showRoute(name) {
+      Object.values(routes).forEach(el => el.style.display = 'none');
+      const target = routes[name] || routes.home;
+      target.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function parseHash() {
+      const hash = (location.hash || '#home').slice(1);
+      const parts = hash.split('/').map(decodeURIComponent);
+      if (parts[0] === '' || parts[0] === 'home') {
+        showRoute('home');
+      } else if (parts[0] === 'subjects') {
+        renderSubjects();
+        showRoute('subjects');
+      } else if (parts[0] === 'subject' && parts[1]) {
+        renderSubject(parts[1]);
+        showRoute('subject');
+      } else if (parts[0] === 'chapter' && parts[1] && parts[2]) {
+        renderChapter(parts[1], parts[2]);
+        showRoute('chapter');
+      } else {
+        // Fallback to home
+        location.hash = '#home';
+      }
+    }
+
+    // Home CTA
+    document.getElementById('joinBatchBtn')?.addEventListener('click', (e) => {
+      // hash link already handles navigation; prevent scroll jump glitch
+      e.preventDefault();
+      location.hash = '#subjects';
+    });
+
+    // Subjects Grid
+    function renderSubjects() {
+      const grid = document.getElementById('subjectsGrid');
+      grid.innerHTML = '';
+      subjects.forEach(sub => {
+        const card = document.createElement('a');
+        card.href = `#subject/${encodeURIComponent(sub.id)}`;
+        card.className = `lift focus-ring block rounded-2xl p-5 bg-white/10 hover:bg-white/15`;
+        card.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="h-12 w-12 rounded-xl bg-gradient-to-tr ${sub.color} grid place-items-center">
+              <span class="text-xl font-extrabold">${sub.id.charAt(0)}</span>
+            </div>
+            <div>
+              <div class="font-semibold text-lg">${sub.id}</div>
+              <div class="text-white/75 text-sm">Tap to view chapters</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Subject Page
+    function renderSubject(subjectId) {
+      const subject = subjects.find(s => s.id.toLowerCase() === subjectId.toLowerCase());
+      const title = document.getElementById('subjectTitle');
+      const grid = document.getElementById('chaptersGrid');
+
+      if (!subject) {
+        title.textContent = 'Subject not found';
+        grid.innerHTML = `<div class="text-white/80">Please go back and select a subject.</div>`;
+        return;
+      }
+
+      title.textContent = subject.id;
+      grid.innerHTML = '';
+      subject.chapters.forEach((ch, idx) => {
+        const btn = document.createElement('a');
+        btn.href = `#chapter/${encodeURIComponent(subject.id)}/${encodeURIComponent(ch)}`;
+        btn.className = `lift focus-ring block rounded-2xl p-5 bg-white/10 hover:bg-white/15`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-4">
+            <div class="h-10 w-10 rounded-lg bg-gradient-to-tr ${subject.color} grid place-items-center">
+              <span class="text-sm font-extrabold">${(idx+1).toString().padStart(2,'0')}</span>
+            </div>
+            <div>
+              <div class="font-semibold">${ch}</div>
+              <div class="text-white/70 text-sm">Open video + notes</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    // Chapter Page: Demo Player + Notes
+    let demoTimer = null;
+    const totalSeconds = 120;
+    let currentSeconds = 0;
+    const playToggle = document.getElementById('playToggle');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const playerStatus = document.getElementById('playerStatus');
+    const timeLabel = document.getElementById('timeLabel');
+    const progressFill = document.getElementById('progressFill');
+    const notesAccordions = document.getElementById('notesAccordions');
+
+    function fmt(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2,'0');
+      const s = Math.floor(sec % 60).toString().padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    function updateProgressUI() {
+      timeLabel.textContent = `${fmt(currentSeconds)} / ${fmt(totalSeconds)}`;
+      progressFill.style.width = `${(currentSeconds / totalSeconds) * 100}%`;
+    }
+
+    function startDemo() {
+      if (demoTimer) return;
+      playIcon.classList.add('hidden');
+      pauseIcon.classList.remove('hidden');
+      playerStatus.textContent = 'Playing Demo';
+      demoTimer = setInterval(() => {
+        currentSeconds = Math.min(totalSeconds, currentSeconds + 1);
+        updateProgressUI();
+        if (currentSeconds >= totalSeconds) {
+          stopDemo();
+        }
+      }, 1000);
+    }
+
+    function stopDemo() {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+      }
+      playIcon.classList.remove('hidden');
+      pauseIcon.classList.add('hidden');
+      playerStatus.textContent = 'Play Demo';
+    }
+
+    playToggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (demoTimer) {
+        stopDemo();
+      } else {
+        startDemo();
+      }
+    });
+
+    function resetDemo() {
+      stopDemo();
+      currentSeconds = 0;
+      updateProgressUI();
+    }
+
+    function renderChapter(subjectId, chapterName) {
+      const subject = subjects.find(s => s.id.toLowerCase() === subjectId.toLowerCase());
+      const chapterTitle = document.getElementById('chapterTitle');
+      const crumb = document.getElementById('chapterBreadcrumb');
+      const backToSubject = document.getElementById('backToSubject');
+      const backToChapters = document.getElementById('backToChapters');
+
+      if (!subject) {
+        chapterTitle.textContent = 'Not found';
+        crumb.textContent = '';
+        notesAccordions.innerHTML = '';
+        return;
+      }
+
+      chapterTitle.textContent = chapterName;
+      crumb.innerHTML = `
+        ${subject.id} • Chapter • <span class="text-white">${chapterName}</span>
+      `;
+      backToSubject.setAttribute('href', `#subject/${encodeURIComponent(subject.id)}`);
+      backToChapters.onclick = (e) => {
+        e.preventDefault();
+        location.hash = `#subject/${encodeURIComponent(subject.id)}`;
+      };
+
+      // Reset player progress when entering a chapter
+      resetDemo();
+
+      // Generate simple notes sections
+      const samplePoints = [
+        "Key idea and definition with a simple example.",
+        "Short formula or timeline to remember.",
+        "Common mistake and how to avoid it.",
+        "Quick practice question to test understanding."
+      ];
+      const notesData = [
+        { title: "Overview", points: samplePoints },
+        { title: "Important Concepts", points: samplePoints },
+        { title: "Formulas/Timelines", points: samplePoints },
+        { title: "Practice", points: samplePoints },
+      ];
+      notesAccordions.innerHTML = '';
+      notesData.forEach((sec, i) => {
+        const id = `acc-${i}`;
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-xl bg-white/10 overflow-hidden';
+        wrap.innerHTML = `
+          <button aria-expanded="false" data-target="${id}" class="w-full text-left px-4 py-3 flex items-center justify-between hover:bg-white/15">
+            <span class="font-semibold">${sec.title}</span>
+            <span class="text-white/80">+</span>
+          </button>
+          <div id="${id}" class="hidden px-4 pb-4 pt-1">
+            <ul class="list-disc ms-5 space-y-1 text-white/90">
+              ${sec.points.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        notesAccordions.appendChild(wrap);
+      });
+
+      // Accordion behavior
+      notesAccordions.querySelectorAll('button[aria-expanded]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          const targetId = btn.getAttribute('data-target');
+          const panel = document.getElementById(targetId);
+          btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          btn.querySelector('span:last-child').textContent = expanded ? '+' : '–';
+          panel.classList.toggle('hidden', expanded);
+        });
+      });
+
+      // Expand/Collapse all
+      document.getElementById('expandAll').onclick = (e) => {
+        e.preventDefault();
+        notesAccordions.querySelectorAll('button[aria-expanded]').forEach(btn => {
+          const panel = document.getElementById(btn.getAttribute('data-target'));
+          btn.setAttribute('aria-expanded', 'true');
+          btn.querySelector('span:last-child').textContent = '–';
+          panel.classList.remove('hidden');
+        });
+      };
+      document.getElementById('collapseAll').onclick = (e) => {
+        e.preventDefault();
+        notesAccordions.querySelectorAll('button[aria-expanded]').forEach(btn => {
+          const panel = document.getElementById(btn.getAttribute('data-target'));
+          btn.setAttribute('aria-expanded', 'false');
+          btn.querySelector('span:last-child').textContent = '+';
+          panel.classList.add('hidden');
+        });
+      };
+
+      // Download notes: build simple text content
+      document.getElementById('downloadNotes').onclick = (e) => {
+        e.preventDefault();
+        const lines = [];
+        lines.push(`Subject: ${subject.id}`);
+        lines.push(`Chapter: ${chapterName}`);
+        lines.push(`---`);
+        notesAccordions.querySelectorAll('div[id^="acc-"]').forEach((panel, idx) => {
+          const title = panel.previousElementSibling.querySelector('span.font-semibold').textContent.trim();
+          lines.push('');
+          lines.push(`# ${idx+1}. ${title}`);
+          panel.querySelectorAll('li').forEach(li => {
+            lines.push(`- ${li.textContent.trim()}`);
+          });
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${subject.id} - ${chapterName} (NexTTopperFree Notes).txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+    }
+
+    // Init
+    window.addEventListener('hashchange', parseHash);
+    window.addEventListener('load', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      parseHash(); // initial route
+      updateProgressUI(); // init player time
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9827000664081b8c',t:'MTc1ODQzMDgzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
